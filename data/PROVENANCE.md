@@ -10,7 +10,7 @@ Status: source-checked aggregate extraction; independent human verification and 
 - SHA256: `74c2f9403c61d35a58b09f2dae83668b6e2df8f0aa72de6d7482363ac27d2fb2`.
 - Data locator: Figure 2, PDF page 30 (zero-based page 29). All five count and HR rows were read from extracted text and visually checked against the rendered page by the same AI assistant. This is not independent duplicate human extraction.
 - PDF page 27 (manuscript Table 2, printed page 25) confirms summed counts: 717/8831 versus 748/8970. These match all five extracted trial rows exactly.
-- The repository PDF has an unrelated REBOOT citation on its initial cover page. The substantive manuscript title, author list, DOI statement and 17,801-person dataset identify the BBTC normal-EF analysis. This wrapper mismatch is retained as a provenance limitation. The final publisher PDF and supplement were not retrieved successfully in this session.
+- The repository PDF has an unrelated REBOOT citation on its initial cover page. The substantive manuscript title, author list, DOI statement and 17,801-person dataset identify the BBTC normal-EF analysis. This wrapper mismatch is retained as a provenance limitation. The publisher PDF's indexed text was subsequently accessed and all five Figure 2 rows, pooled counts and labelled pooled REML result agreed with this extraction. Exact publisher PDF bytes and the supplement/SAP were not obtained.
 - Source PDF is not redistributed here. The extracted numerical data, locators and byte fingerprint permit checking without reproducing the paper or its figure.
 
 ## Meaning of the rows
@@ -25,9 +25,11 @@ Published HRs and their 95% limits are copied as printed, to two decimal places.
 
 The reconstructed common-effect HR is 0.969 (95% CI 0.875–1.073), close to the published one-stage HR 0.97 (0.87–1.07). These are different estimators and exact equality is not expected.
 
-Using the five printed trial HRs and their CI-derived SEs, our two-stage REML estimate is 0.957 (0.845–1.085); estimated tau² is 0.00538. The accepted manuscript labels its two-stage REML result 0.97 (0.88–1.07) and reports tau² around 0.005. Our 1000 bounded rounding perturbations do not reproduce that labelled pooled interval. This is an unresolved reproduction difference, not an established error in the publication: final-version data, endpoint/censoring details, exact coefficients, SEs, model code and the original SAP must be checked before interpreting it. A bounded random rounding analysis is not an exhaustive proof.
+Using the five printed trial HRs and their CI-derived SEs, our two-stage REML estimate is 0.957 (0.845–1.085); estimated tau² is 0.00538. The accepted manuscript labels its two-stage REML result 0.97 (0.88–1.07) and reports tau² around 0.005. Our 1000 bounded rounding perturbations do not reproduce that labelled pooled interval. This is an unresolved reproduction difference, not an established error in the publication: exact coefficients, SEs, endpoint/censoring details, model code, original SAP and final source bytes must be checked before interpreting it. A bounded random rounding analysis is not an exhaustive proof.
 
-Next evidence needed: final Figure 2 and supplement Tables S21/S22; exact trial-level Cox coefficients and SEs, if available. No author contact has been made.
+Publisher Figure 2 text cross-check: [publisher PDF](https://mediacenteratypon.nejmgroup-production.org/NEJMoa2512686.pdf#page=7), Figure 2, page 7. All 5 numerical rows and the labelled pooled estimate matched. This was an indexed-text check by the same assistant, not independent human or byte-level authentication. The publisher caption also refers to inverse-variance weights in a two-stage fixed-effects model while the pooled row is labelled random-effects REML; this strengthens the need for exact model reconciliation without proving which implementation was used.
+
+Next evidence needed: exact final Figure 2 bytes and supplement Tables S21/S22; exact trial-level Cox coefficients and SEs, if available. No author contact has been made.
 
 ## Legacy data
 

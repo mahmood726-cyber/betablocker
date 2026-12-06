@@ -6,7 +6,7 @@
 
 | Priority | Item | Evidence required to close |
 | --- | --- | --- |
-| 1 | Accepted-manuscript provenance and pooled REML reproduction difference | Reconcile final Figure 2, supplement/SAP and exact HR/SE inputs; document estimator differences without assuming an original-paper error |
+| 1 | Accepted-manuscript provenance and pooled REML reproduction difference | Publisher Figure 2 indexed text agrees; obtain final bytes, supplement/SAP and exact HR/SE inputs; document estimator differences without assuming an original-paper error |
 | 2 | Independent source verification | Second human extraction of all five rows, endpoint/population definitions and source version, with signed reconciliation |
 | 3 | Distinct scientific contribution | Full comparison with 2026 fragility, Bayesian, reconstructed-IPD and trial-sequential publications; explain exactly what this study adds |
 | 4 | Clinical threshold interpretation | Clinical justification or transparent exploratory framing; no claim that 10% or 20% margins are validated |

@@ -51,3 +51,7 @@ Open `index.html` locally with `engine.js`, `data.js` and `results/` alongside i
 The accepted-manuscript wrapper and the labelled two-stage REML output require reconciliation against the final source and exact inputs. Independent human extraction, clinical interpretation of thresholds, full novelty review and external statistical review remain open. See the ranked readiness record. This project should not be described as a completed flagship paper or as guaranteeing PMC journal selection.
 
 MIT applies to this repository's code. Source articles retain their own terms; no third-party full-text PDFs or figure screenshots are redistributed here.
+
+## December follow-up
+
+The paper is now a reproducibility case study, with an analytic rounding certificate and minimum-margin diagnostics. See the retrospective amendment, closest-comparator appraisal and author-review record in `manuscript/`. `analysis/verify_source.py --pdf /path/to/source.pdf` (PyMuPDF required) checks all 35 numerical fields directly against the pinned source. Bayesian cross-package validation is available through `Rscript analysis/validate_bayesmeta.R`; CI installs bayesmeta in a writable user library. The browser smoke script runs in CI against a local file and does not use a personal browser session.

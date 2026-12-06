@@ -34,3 +34,13 @@ Next evidence needed: exact final Figure 2 bytes and supplement Tables S21/S22; 
 ## Legacy data
 
 The original `bdcd65b` dashboard used unreferenced editable defaults (e.g. REDUCE n=5010 and CAPITAL n=190) and an event-shift curve that ignored all trial inputs. Those inputs and resulting claims are retired. Passing its former 31 tests only established conformity with that placeholder implementation, not scientific validity.
+
+## Follow-up source verification and analytic resolution
+
+A second institutional copy was retrieved from [this source](https://repisalud.isciii.es/rest/api/core/bitstreams/b046651e-f47e-4f4a-b065-ab25ca4b480c/content). It has 16 pages and 680,529 bytes; SHA256 `203ea0f28180369b29e27de20ea199eeeb9f441111a63ac58f39221fdbca6638`. Its cover identifies the correct BBTC article. Figure 2 is on PDF page 10 and was visually inspected: all five rows and labelled pooled values agree. It is described as a peer-reviewed manuscript and is not certified here as authenticated final publisher bytes. This removes reliance on the mismatched cover of the first copy without concealing that earlier provenance issue.
+
+The separate `analysis/verify_source.py` script also extracted all 35 numerical fields from the first pinned PDF by word coordinates and checked each against the canonical CSV. All agree; the receipt is `results/source_verification.json`. This is independently expressed extraction logic, not independent human verification.
+
+The reproduction question has now been bounded analytically. If tau²=0.005 is rounded to three decimals and applies to the same conventional inverse-variance normal model as the pooled CI, all allowed trial-CI rounding combinations imply SE≥0.06096069. The rounded pooled CI permits at most SE=0.05251424. They cannot agree under those assumptions. Conversely, that interval requires tau²≤0.00070776 even at the most favorable allowed trial variances. This conditional incompatibility is the reproducibility result; it is not a demonstrated source-paper coding error. The estimator identity, exact inputs and whether tau² belongs to the same fit remain unknown.
+
+The manuscript has been reframed around reproduction of displayed summaries and transparent uncertainty. It does not need to claim exact reconstruction of inaccessible IPD models. Original SAP/input access remains needed to explain the cause of the source discrepancy, not to calculate the clearly defined public-summary estimand. An unsent technical enquiry is included in the author-review record.

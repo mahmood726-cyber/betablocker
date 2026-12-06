@@ -75,4 +75,33 @@ class AnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError): BayesianMixture(np.array([0.]),np.array([1.]),points=4)
         with self.assertRaises(ValueError): effects([dict(events_tx=0,events_control=0,n_tx=50,n_control=50)],'RR')
 
+    def test_nonfinite_or_misshaped_effects_rejected(self):
+        for y,v in [([0,np.nan],[1,1]),([0,1],[1,np.inf]),([[0,1]],[[1,1]]),([0,1],[1,0])]:
+            with self.assertRaises(ValueError): frequentist(y,v)
+            with self.assertRaises(ValueError): BayesianMixture(y,v)
+
+    def test_minimum_margin_reconstructs_decision(self):
+        y,v=effects(load_data());m=frequentist(y,v)
+        delta=m['minimum_symmetric_tost_margin']
+        self.assertFalse(m['low90']>1-(delta-1e-6) and m['high90']<1+(delta-1e-6))
+        self.assertTrue(m['low90']>1-(delta+1e-6) and m['high90']<1+(delta+1e-6))
+        b=BayesianMixture(y,v);d=b.minimum_symmetric_margin()
+        self.assertAlmostEqual(b.cdf(np.log1p(d))-b.cdf(np.log1p(-d)),.95,9)
+
+    def test_rounding_bound_holds_over_random_admissible_inputs(self):
+        rows=load_data();cert=rounding_certificate(rows);rng=np.random.default_rng(37)
+        self.assertFalse(cert['compatible_under_assumptions'])
+        self.assertGreater(cert['minimum_possible_se'],cert['maximum_se_from_pooled_ci'])
+        for _ in range(100):
+            perturbed=[dict(r,ci_low=r['ci_low']+rng.uniform(-.005,.005),ci_high=r['ci_high']+rng.uniform(-.005,.005)) for r in rows]
+            _,v=effects(perturbed);tau2=rng.uniform(.0045,.0055)
+            se=np.sqrt(1/np.sum(1/(v+tau2)))
+            self.assertGreaterEqual(se,cert['minimum_possible_se'])
+
+    def test_all_bayesian_grids_converge(self):
+        y,v=effects(load_data())
+        for scale in [.1,.2,.5]:
+            a=BayesianMixture(y,v,scale);b=BayesianMixture(y,v,scale,points=16001,upper=max(4.,16*scale))
+            for x in [-.2,0,.2]: self.assertAlmostEqual(a.cdf(x),b.cdf(x),7)
+
 if __name__=='__main__': unittest.main()

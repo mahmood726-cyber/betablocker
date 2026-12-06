@@ -11,12 +11,20 @@ from scipy.stats import norm, t
 ROOT=Path(__file__).resolve().parents[1]
 Z=norm.ppf(.975)
 
+def validate_effects(y,v,min_studies=1):
+    y,v=np.asarray(y,float),np.asarray(v,float)
+    if y.ndim!=1 or v.ndim!=1 or len(y)!=len(v) or len(y)<min_studies:
+        raise ValueError('Need matching one-dimensional effect and variance arrays')
+    if not np.all(np.isfinite(y)) or not np.all(np.isfinite(v)) or np.any(v<=0):
+        raise ValueError('Effects and positive variances must be finite')
+    return y,v
+
 def load_data():
     with (ROOT/'data/trials.csv').open() as f: rows=list(csv.DictReader(f))
     for r in rows:
         for k in ['n_tx','n_control','events_tx','events_control']: r[k]=int(r[k])
         for k in ['hr','ci_low','ci_high']: r[k]=float(r[k])
-        if not (0<=r['events_tx']<=r['n_tx'] and 0<=r['events_control']<=r['n_control']): raise ValueError('Invalid counts')
+        if not (r['n_tx']>0 and r['n_control']>0 and 0<=r['events_tx']<=r['n_tx'] and 0<=r['events_control']<=r['n_control']): raise ValueError('Invalid counts')
         if not (0<r['ci_low']<r['hr']<r['ci_high']): raise ValueError('Invalid HR/CI')
     if len({r['trial'] for r in rows})!=len(rows): raise ValueError('Duplicate trial')
     if len({(r['endpoint'],r['population']) for r in rows})!=1: raise ValueError('Mixed estimands')
@@ -40,7 +48,7 @@ def reml_objective(tau2,y,v):
     return .5*(np.log(v+tau2).sum()+np.log(w.sum())+np.sum(w*(y-mu)**2))
 
 def frequentist(y,v,method='REML-mKH'):
-    if len(y)<2 or len(y)!=len(v) or np.any(np.asarray(v)<=0): raise ValueError('Need at least two valid effects')
+    y,v=validate_effects(y,v,2)
     if method=='common': tau2=0.
     elif method in ['REML-z','REML-HKSJ','REML-mKH']:
         upper=max(1.,4*float(np.var(y)))
@@ -60,6 +68,7 @@ def frequentist(y,v,method='REML-mKH'):
          'tau2':tau2,'q':float(q),'Q':float(Q),'I2':float(max(0,(Q-df)/Q)) if Q else 0.,
          'low90':float(np.exp(mu-critical90*se)),'high90':float(np.exp(mu+critical90*se))}
     out['equivalence']={str(d):bool(out['low90']>1-d and out['high90']<1+d) for d in [.05,.10,.20]}
+    out['minimum_symmetric_tost_margin']=float(max(1-out['low90'],out['high90']-1))
     return out
 
 class BayesianMixture:
@@ -67,7 +76,9 @@ class BayesianMixture:
     Prediction concerns a new study's TRUE effect, not its noisy observed estimate.
     """
     def __init__(self,y,v,scale=.2,mu_sd=1.,points=4001,upper=None):
-        if scale<=0 or mu_sd<=0 or points<3 or points%2!=1: raise ValueError('Invalid prior/grid')
+        y,v=validate_effects(y,v)
+        if not (np.isfinite(scale) and np.isfinite(mu_sd) and scale>0 and mu_sd>0 and isinstance(points,int) and points>=3 and points%2==1): raise ValueError('Invalid prior/grid')
+        if upper is not None and (not np.isfinite(upper) or upper<=0): raise ValueError('Invalid integration bound')
         self.scale,self.mu_sd=scale,mu_sd; self.tau=np.linspace(0,upper or max(2.,8*scale),points)
         w=1/(v[:,None]+self.tau**2); precision=w.sum(axis=0)+1/mu_sd**2
         self.m=np.sum(w*y[:,None],axis=0)/precision; self.sd=np.sqrt(1/precision)
@@ -78,12 +89,20 @@ class BayesianMixture:
         sd=np.sqrt(self.sd**2+self.tau**2) if predictive else self.sd
         return float(self.mass@norm.cdf((x-self.m)/sd))
     def quantile(self,p,predictive=False):
+        if not 0<p<1: raise ValueError('Quantile probability must be between zero and one')
         return float(brentq(lambda x:self.cdf(x,predictive)-p,-20,20,xtol=1e-12))
+    def minimum_symmetric_margin(self,probability=.95,predictive=False):
+        if not 0<probability<1: raise ValueError('Invalid target probability')
+        def f(delta): return self.cdf(np.log1p(delta),predictive)-self.cdf(np.log1p(-delta),predictive)-probability
+        if f(.999999)<0: return None
+        return float(brentq(f,1e-9,.999999,xtol=1e-12))
     def summary(self):
         out={'tau_prior_scale':self.scale,'mu_prior_sd':self.mu_sd,'median':float(np.exp(self.quantile(.5))),
              'low':float(np.exp(self.quantile(.025))),'high':float(np.exp(self.quantile(.975))),
              'predictive_low':float(np.exp(self.quantile(.025,True))),'predictive_high':float(np.exp(self.quantile(.975,True))),
-             'p_any_benefit':self.cdf(0),'tau_mean':float(self.mass@self.tau),'thresholds':{}}
+             'p_any_benefit':self.cdf(0),'tau_mean':float(self.mass@self.tau),
+             'minimum_95pct_symmetric_margin':self.minimum_symmetric_margin(),
+             'minimum_95pct_predictive_symmetric_margin':self.minimum_symmetric_margin(predictive=True),'thresholds':{}}
         for d in [.05,.10,.20]:
             lo,hi=np.log([1-d,1+d]); out['thresholds'][str(d)]={'benefit':self.cdf(lo),'within':self.cdf(hi)-self.cdf(lo),'harm':1-self.cdf(hi),'predictive_within':self.cdf(hi,True)-self.cdf(lo,True)}
         return out
@@ -108,23 +127,48 @@ def write_csv(path,rows):
     with path.open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n'); w.writeheader(); w.writerows(rows)
 
+def rounding_certificate(rows,pooled_low=.88,pooled_high=1.07,reported_tau2=.005):
+    """Analytic bound, conditional on a conventional IV normal CI and common tau².
+
+    All printed trial CI endpoints may vary anywhere within nearest-.01 rounding
+    intervals. If tau² rounds to .005 at three decimals, it is at least .0045.
+    This is a model-compatibility statement, not proof of a source-paper error.
+    """
+    lo=np.array([r['ci_low'] for r in rows]);hi=np.array([r['ci_high'] for r in rows])
+    vmin=((np.log(hi-.005)-np.log(lo+.005))/(2*Z))**2
+    tau2_floor=reported_tau2-.0005
+    minimum_se=float(np.sqrt(1/np.sum(1/(vmin+tau2_floor))))
+    pooled_max_se=float((np.log(pooled_high+.005)-np.log(pooled_low-.005))/(2*Z))
+    maximum_compatible_tau2=float(brentq(lambda s:np.sqrt(1/np.sum(1/(vmin+s)))-pooled_max_se,0,1))
+    return {'assumptions':'Same tau2 applies to the displayed five effects; conventional inverse-variance normal 95% CI; nearest rounding at displayed precisions',
+            'tau2_floor':tau2_floor,'minimum_possible_se':minimum_se,'maximum_se_from_pooled_ci':pooled_max_se,
+            'compatible_under_assumptions':bool(minimum_se<=pooled_max_se),
+            'maximum_tau2_compatible_with_pooled_ci':maximum_compatible_tau2,
+            'interpretation':'Displayed uncertainty and tau2 cannot share this conventional model under these assumptions; estimator identity and exact source inputs remain unconfirmed'}
+
 def run():
     rows=load_data(); y,v=effects(rows); out=ROOT/'results'; out.mkdir(exist_ok=True)
     models=[frequentist(y,v,m) for m in ['common','REML-z','REML-HKSJ','REML-mKH']]
     yr,vr=effects(rows,'RR'); rr=[frequentist(yr,vr,m) for m in ['common','REML-mKH']]
     bayes=[BayesianMixture(y,v,s).summary() for s in [.1,.2,.5]]
-    b=BayesianMixture(y,v,.2); dense=BayesianMixture(y,v,.2,points=16001,upper=4.)
-    error=max(abs(b.cdf(x,p)-dense.cdf(x,p)) for x in np.linspace(-.5,.5,41) for p in [False,True])
+    errors=[]
+    for s in [.1,.2,.5]:
+        b=BayesianMixture(y,v,s);dense=BayesianMixture(y,v,s,points=16001,upper=max(4.,16*s))
+        errors.append(max(abs(b.cdf(x,p)-dense.cdf(x,p)) for x in np.linspace(-.5,.5,41) for p in [False,True]))
+    error=max(errors)
     if error>1e-6: raise RuntimeError('Quadrature failed convergence')
     loo=[dict(excluded=r['trial'],**frequentist(np.delete(y,i),np.delete(v,i))) for i,r in enumerate(rows)]
     rng=np.random.default_rng(20261206); rounding=[]
     for _ in range(1000):
         perturbed=[dict(r,hr=r['hr']+rng.uniform(-.005,.005),ci_low=r['ci_low']+rng.uniform(-.005,.005),ci_high=r['ci_high']+rng.uniform(-.005,.005)) for r in rows]
         yy,vv=effects(perturbed); rounding.append(frequentist(yy,vv,'REML-z'))
-    result={'status':'EXPLORATORY_NOT_SUBMISSION_READY','population':'LVEF >=50%; early post-MI initiation',
+    result={'status':'AUTHOR_AND_INDEPENDENT_REVIEW_REQUIRED','population':'LVEF >=50%; early post-MI initiation',
             'counts':{k:sum(r[k] for r in rows) for k in ['n_tx','n_control','events_tx','events_control']},
             'HR_models':models,'RR_sensitivity':rr,'Bayesian_HR':bayes,'leave_one_out_mKH':loo,
             'quadrature_max_cdf_difference':error,
+            'quadrature_cdf_differences_by_tau_scale':dict(zip(['0.1','0.2','0.5'],errors)),
+            'effect_prior_sensitivity':[BayesianMixture(y,v,.2,mu_sd=s).summary() for s in [.2,.5,1.,2.]],
+            'rounding_certificate':rounding_certificate(rows),
             'rounding_1000_seed_20261206':{k:[min(r[k] for r in rounding),max(r[k] for r in rounding)] for k in ['estimate','low','high','tau2']},
             'rounding_note':'Random bounded sensitivity, not exhaustive over rounding intervals',
             'software':{'python':platform.python_version(),'numpy':np.__version__,'scipy':scipy.__version__},
@@ -132,6 +176,7 @@ def run():
     (out/'analysis.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     write_csv(out/'HR_models.csv',[{k:r[k] for k in ['model','estimate','low','high','p','tau2','q','low90','high90']} for r in models])
     write_csv(out/'count_perturbations.csv',count_tipping(rows))
+    write_csv(out/'Bayesian_validation.csv',[{k:r[k] for k in ['tau_prior_scale','mu_prior_sd','median','low','high','predictive_low','predictive_high','p_any_benefit']} for r in bayes])
     (ROOT/'data.js').write_text('// Generated by analysis/reanalyse.py from data/trials.csv. Do not edit.\nwindow.TRIAL_DATA = '+json.dumps(rows,indent=2)+';\n')
     make_figures(rows,models,bayes,out)
     print(json.dumps({'models':models,'bayesian':bayes,'quadrature_error':error},indent=2))

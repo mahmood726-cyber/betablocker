@@ -1,5 +1,5 @@
 {
-  "status": "EXPLORATORY_NOT_SUBMISSION_READY",
+  "status": "AUTHOR_AND_INDEPENDENT_REVIEW_REQUIRED",
   "population": "LVEF >=50%; early post-MI initiation",
   "counts": {
     "n_tx": 8831,
@@ -27,7 +27,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": true
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.11091655450812199
     },
     {
       "model": "REML-z",
@@ -48,7 +49,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": true
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.13818292354124218
     },
     {
       "model": "REML-HKSJ",
@@ -69,7 +71,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": true
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.15127647346671746
     },
     {
       "model": "REML-mKH",
@@ -90,7 +93,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": true
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.1645349407196628
     }
   ],
   "RR_sensitivity": [
@@ -113,7 +117,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": true
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.10428385975810728
     },
     {
       "model": "REML-mKH",
@@ -134,7 +139,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": true
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.15156373748743956
     }
   ],
   "Bayesian_HR": [
@@ -148,6 +154,8 @@
       "predictive_high": 1.19372326184099,
       "p_any_benefit": 0.7425558241690154,
       "tau_mean": 0.07129539414423018,
+      "minimum_95pct_symmetric_margin": 0.14695361702673398,
+      "minimum_95pct_predictive_symmetric_margin": 0.2276519055183088,
       "thresholds": {
         "0.05": {
           "benefit": 0.436473551048206,
@@ -179,6 +187,8 @@
       "predictive_high": 1.2955521588660999,
       "p_any_benefit": 0.7361186637395629,
       "tau_mean": 0.10311524286341273,
+      "minimum_95pct_symmetric_margin": 0.17197900954033282,
+      "minimum_95pct_predictive_symmetric_margin": 0.3065157669295156,
       "thresholds": {
         "0.05": {
           "benefit": 0.46042327393142013,
@@ -210,6 +220,8 @@
       "predictive_high": 1.4158565236913148,
       "p_any_benefit": 0.7273311834092557,
       "tau_mean": 0.13317399737805594,
+      "minimum_95pct_symmetric_margin": 0.19888051161406678,
+      "minimum_95pct_predictive_symmetric_margin": 0.38881622097377494,
       "thresholds": {
         "0.05": {
           "benefit": 0.4722717855887256,
@@ -253,7 +265,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": false
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.22373308526094882
     },
     {
       "excluded": "REDUCE-AMI",
@@ -275,7 +288,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": false
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.23476608264146137
     },
     {
       "excluded": "BETAMI",
@@ -297,7 +311,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": true
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.15423433389396624
     },
     {
       "excluded": "DANBLOCK",
@@ -319,7 +334,8 @@
         "0.05": false,
         "0.1": false,
         "0.2": false
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.2024757228229307
     },
     {
       "excluded": "CAPITAL-RCT",
@@ -341,10 +357,159 @@
         "0.05": false,
         "0.1": false,
         "0.2": true
-      }
+      },
+      "minimum_symmetric_tost_margin": 0.1840252459780557
     }
   ],
   "quadrature_max_cdf_difference": 1.887379141862766e-15,
+  "quadrature_cdf_differences_by_tau_scale": {
+    "0.1": 4.440892098500626e-16,
+    "0.2": 1.887379141862766e-15,
+    "0.5": 3.3306690738754696e-16
+  },
+  "effect_prior_sensitivity": [
+    {
+      "tau_prior_scale": 0.2,
+      "mu_prior_sd": 0.2,
+      "median": 0.9618212597135662,
+      "low": 0.8302084865935712,
+      "high": 1.1043889411212988,
+      "predictive_low": 0.7086283205311185,
+      "predictive_high": 1.288679370728592,
+      "p_any_benefit": 0.7241417535344843,
+      "tau_mean": 0.09939135356966905,
+      "minimum_95pct_symmetric_margin": 0.15223463207322233,
+      "minimum_95pct_predictive_symmetric_margin": 0.2904222571062537,
+      "thresholds": {
+        "0.05": {
+          "benefit": 0.42548245207468427,
+          "within": 0.47976688145962165,
+          "harm": 0.09475066646569408,
+          "predictive_within": 0.3565852255567341
+        },
+        "0.1": {
+          "benefit": 0.16512459034821306,
+          "within": 0.8070299244636621,
+          "harm": 0.027845485188124908,
+          "predictive_within": 0.6250167326435294
+        },
+        "0.2": {
+          "benefit": 0.00975551557765548,
+          "within": 0.987453652236386,
+          "harm": 0.002790832185958436,
+          "predictive_within": 0.8737275127743368
+        }
+      }
+    },
+    {
+      "tau_prior_scale": 0.2,
+      "mu_prior_sd": 0.5,
+      "median": 0.9574571480525849,
+      "low": 0.8100622634530686,
+      "high": 1.111215975763419,
+      "predictive_low": 0.6912221298775929,
+      "predictive_high": 1.294429676728086,
+      "p_any_benefit": 0.734441321755457,
+      "tau_mean": 0.10250856730373142,
+      "minimum_95pct_symmetric_margin": 0.16880971266714487,
+      "minimum_95pct_predictive_symmetric_margin": 0.30385751456240223,
+      "thresholds": {
+        "0.05": {
+          "benefit": 0.45559101132186597,
+          "within": 0.4474828397561521,
+          "harm": 0.09692614892198192,
+          "predictive_within": 0.34171584257738763
+        },
+        "0.1": {
+          "benefit": 0.19908542630385925,
+          "within": 0.7690441284499054,
+          "harm": 0.03187044524623528,
+          "predictive_within": 0.605420269436629
+        },
+        "0.2": {
+          "benefit": 0.019429849831517628,
+          "within": 0.9760558529802454,
+          "harm": 0.0045142971882369265,
+          "predictive_within": 0.8608426859182505
+        }
+      }
+    },
+    {
+      "tau_prior_scale": 0.2,
+      "mu_prior_sd": 1.0,
+      "median": 0.9567092603623424,
+      "low": 0.8061127157429577,
+      "high": 1.1124247642669995,
+      "predictive_low": 0.6877985901991627,
+      "predictive_high": 1.2955521588660999,
+      "p_any_benefit": 0.7361186637395629,
+      "tau_mean": 0.10311524286341273,
+      "minimum_95pct_symmetric_margin": 0.17197900954033282,
+      "minimum_95pct_predictive_symmetric_margin": 0.3065157669295156,
+      "thresholds": {
+        "0.05": {
+          "benefit": 0.46042327393142013,
+          "within": 0.4423544708992584,
+          "harm": 0.09722225516932148,
+          "predictive_within": 0.33926763627961953
+        },
+        "0.1": {
+          "benefit": 0.2048543190461406,
+          "within": 0.7626187886789159,
+          "harm": 0.03252689227494354,
+          "predictive_within": 0.6020585757124856
+        },
+        "0.2": {
+          "benefit": 0.021581536214836196,
+          "within": 0.9735585257779654,
+          "harm": 0.004859938007198417,
+          "predictive_within": 0.8584140841531264
+        }
+      }
+    },
+    {
+      "tau_prior_scale": 0.2,
+      "mu_prior_sd": 2.0,
+      "median": 0.9565157946873811,
+      "low": 0.8050587165465154,
+      "high": 1.1127400511141534,
+      "predictive_low": 0.6868846016063502,
+      "predictive_high": 1.295850958338855,
+      "p_any_benefit": 0.7365485532572776,
+      "tau_mean": 0.10327667748177462,
+      "minimum_95pct_symmetric_margin": 0.17281966887404984,
+      "minimum_95pct_predictive_symmetric_margin": 0.3072257708506165,
+      "thresholds": {
+        "0.05": {
+          "benefit": 0.4616586422055902,
+          "within": 0.441045734520292,
+          "harm": 0.09729562327411778,
+          "predictive_within": 0.3386384257738325
+        },
+        "0.1": {
+          "benefit": 0.20634360195286752,
+          "within": 0.7609611771663491,
+          "harm": 0.03269522088078336,
+          "predictive_within": 0.6011881292625683
+        },
+        "0.2": {
+          "benefit": 0.02216446438397884,
+          "within": 0.9728836185992761,
+          "harm": 0.004951917016745133,
+          "predictive_within": 0.857773636253045
+        }
+      }
+    }
+  ],
+  "rounding_certificate": {
+    "assumptions": "Same tau2 applies to the displayed five effects; conventional inverse-variance normal 95% CI; nearest rounding at displayed precisions",
+    "tau2_floor": 0.0045000000000000005,
+    "minimum_possible_se": 0.06096069266849549,
+    "maximum_se_from_pooled_ci": 0.05251424409526998,
+    "compatible_under_assumptions": false,
+    "maximum_tau2_compatible_with_pooled_ci": 0.0007077513639076024,
+    "interpretation": "Displayed uncertainty and tau2 cannot share this conventional model under these assumptions; estimator identity and exact source inputs remain unconfirmed"
+  },
   "rounding_1000_seed_20261206": {
     "estimate": [
       0.9526100050772831,

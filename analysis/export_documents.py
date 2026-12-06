@@ -78,6 +78,8 @@ def export(source,name,figures=False):
         for key in ('asciiTheme','hAnsiTheme','eastAsiaTheme','cstheme'):
             s.element.rPr.rFonts.attrib.pop(qn('w:'+key),None)
     normal=doc.styles['Normal'];normal.font.size=Pt(12);normal.paragraph_format.line_spacing=1.1;normal.paragraph_format.space_after=Pt(6)
+    if not figures:
+        normal.paragraph_format.line_spacing=1.0;normal.paragraph_format.space_after=Pt(5)
     doc.styles['Caption'].font.size=Pt(10);doc.styles['Caption'].font.bold=False;doc.styles['Caption'].font.italic=False
     doc.styles['Title'].font.size=Pt(18);doc.styles['Title'].paragraph_format.space_after=Pt(12)
     for style,size in [('Heading 1',15),('Heading 2',13)]:

@@ -1,20 +1,30 @@
 # Validation receipt, 6 December 2026
 
-## Executed scientific checks
+## Executed checks
 
-- 11 Python test cases passed locally and in GitHub Actions: source totals/deduplication, analytic equal-effect case, t reference for ordinary HKSJ, independent REML score root, arm-direction symmetry, data dependence, count-RR calculations, zero-cell convention, Bayesian adaptive integration, prior/predictive partitions and first-crossing count checks.
-- 17 Node tests passed locally and in GitHub Actions, including cross-language common-effect HR/RR agreement and conditional-normal probability references.
-- Independent R/metafor 4.8.0 comparison passed for common-effect, REML-z, ordinary HKSJ and modified KH estimates, intervals and tau² (tolerance 1e-5 on log effects/limits and tau²).
-- Evidence: [successful workflow run 47622443396](https://github.com/mahmood726-cyber/betablocker/actions/runs/47622443396), commit `2911b3b202fb27afd6342c48cd8b801821e1c38f`. Job completed successfully; all four R comparisons printed PASS.
-- A subsequent change halved the Bayesian quadrature step while doubling the domain, and Python/Node checks were rerun locally. No inferential model changed. The completed analysis/manuscript commit `5d15d8b537a089622e0503b1c3834789f87cea77` then passed all Python, Node and R checks in [workflow 47622941576](https://github.com/mahmood726-cyber/betablocker/actions/runs/47622941576). Later source-cross-check wording changes do not alter the numerical models.
-- Both generated analysis figures were visually inspected for layout; numerical values are generated from the same machine-readable results.
+The complete suite passed at commit `9187024278cdb396bc6ad0a65a66b0012d1afa91` in [GitHub Actions run 47625906310](https://github.com/mahmood726-cyber/betablocker/actions/runs/47625906310), job `146007172197`. Later document-editing and packaging changes do not change the inferential models.
 
-## Limits
+| Check | Executed result | Scope |
+| --- | --- | --- |
+| Python tests | 15 passed locally and in Actions | Analytic reference case; source totals/deduplication; t-reference HKSJ; independently expressed REML score root; direction/permutation; data dependence; count-RR/zero-cell convention; adaptive Bayesian integration; prior and predictive partitions; all heterogeneity-prior grid convergence; minimum margins; invalid finite/shape inputs; rounding inequality over admissible draws; count first-crossing and arm preservation |
+| JavaScript tests | 17 passed locally and in Actions | Exact denominators, validation/rejection paths, HR/RR separation, cross-language common-effect agreement, conditional normal probabilities, data/tau/selection dependence |
+| R/metafor 4.8.0 | All four models passed | Common-effect, REML-z, ordinary HKSJ and modified KH points, intervals and tau²; tolerance 1e-5 on log effects/limits and tau² |
+| R/bayesmeta 3.5 | All six unique prior combinations passed | Heterogeneity scales 0.10/0.20/0.50 with mean-prior SD 1; mean-prior SD 0.20/0.50/2 at heterogeneity scale 0.20. Median, central 95% credible interval, P(HR<1), P(0.90<HR<1.10), minimum symmetric mean-effect 95% margin and central 95% new-trial true-effect prediction; tolerance 1e-4 on log quantiles or absolute probabilities/margins |
+| Headless Chromium / Playwright 1.62.0 | Smoke checks passed in Actions | HR/RR selector, tau change, empty selection, restoration, width 390 overflow, loaded image and absence of JavaScript errors; local-file explorer, no personal browser session |
+| Pinned source PDF verification | All 35 numerical fields agree | Separate PDF-coordinate extraction script, exact source hash, five rows × seven fields; receipt in source_verification.json |
 
-These checks establish numerical implementation and data-binding behaviour, not correct source data or clinical validity. The Bayesian independent calculation uses a separately expressed adaptive integral rather than an independent human statistician. No external scientific review has occurred. No prospective calibration study or simulation claim is made.
+The Bayesian reference package is a separately maintained implementation. It is independent of the custom Python quadrature, but these checks are not independent human statistical review. Domain/step convergence and adaptive quadrature provide additional numerical checks.
 
-The browser rendering smoke test could not run locally: no usable Chromium binary was installed, and the browser download returned HTTP 403. The shared browser engine was executed in Node. Do not claim desktop/mobile visual or end-to-end browser validation has passed.
+Both analysis figures were visually inspected. The Word manuscript and supplement were rendered to PDF; every page was inspected, including tables, mathematical notation, figures, references and page boundaries. The artifact manifest records file fingerprints.
 
-Source Figure 2 extraction has been visually checked by the same AI assistant and reconciled to source pooled counts, but not independently extracted by a human. The final-version and published REML reproduction questions remain open in the provenance record.
+## Infrastructure history
 
-Publisher PDF indexed text was subsequently accessed: all five trial rows, pooled counts and labelled REML result agreed with the accepted-manuscript extraction. Final PDF bytes, supplement/SAP and exact fitted-model inputs remain unverified.
+Earlier follow-up runs failed during R dependency installation or workflow configuration. Those failures were corrected with a writable R user library and the packaged mvtnorm dependency, then superseded by the complete successful run above. The browser download failed locally, but the actual headless browser checks subsequently passed in Actions. Local browser execution and manual browser visual review are not claimed.
+
+The initial rebuilt suite had 11 Python tests plus 17 JavaScript tests and R/metafor agreement. The completed suite above adds the rounding/margin/input tests, six-prior R/bayesmeta comparisons and browser execution; it supersedes the earlier receipt.
+
+## Scientific limits
+
+Numerical validation does not establish clinical validity, completeness of a systematic search or an original-paper error. Source checks used two institutional manuscript copies and publisher PDF indexed text; all five numerical rows agreed. The canonical PDF wrapper mismatch is documented. No authenticated final publisher PDF bytes, supplement/SAP, original IPD or unrounded fitted-model inputs were obtained.
+
+No independent human extraction sign-off, external scientific peer review or author approval has occurred. The conditional rounding bound does not identify the source estimator or explain the cause of the reproduction difference. Clinical thresholds were chosen retrospectively and are not validated clinical equivalence margins. These limits remain explicit in the manuscript and author-review record.

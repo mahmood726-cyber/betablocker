@@ -1,91 +1,42 @@
-// engine.js — BetaBlockerSynth pure computational core
-// ---------------------------------------------------------------------------
-// These functions are copied VERBATIM from beta.html / index.html so that the
-// statistical core has a single, testable source of truth.
-//
-// Two execution contexts use them:
-//   1. The main page inline <script> loads this file via <script src="engine.js">,
-//      so `calculateStats` is a browser global here (its inline copy was deleted
-//      from the page to avoid two diverging definitions).
-//   2. The Web Worker (a `type="javascript/worker"` block that is stringified and
-//      run in an isolated Worker context) CANNOT <script src>. It therefore keeps
-//      its OWN verbatim copies of `erf` and `runFragilitySimulation`. Those copies
-//      are duplicated here, unchanged, so they are independently testable. If you
-//      edit the math, edit BOTH places (worker block + engine.js) identically.
-// ---------------------------------------------------------------------------
-
-// Per-trial effect size from a 2x2-style summary (events + total N).
-// Splits N evenly into arms, applies a 0.5 continuity correction only when an
-// events cell is zero, returns logRR and its delta-method variance.
-//   Var(logRR) = 1/a - 1/n1 + 1/c - 1/n2
-function calculateStats(t) {
-    const nTx = Math.floor(t.n / 2);
-    const nCtl = Math.ceil(t.n / 2);
-
-    const riskTx = t.eventsTx / nTx;
-    const riskCtl = t.eventsCtl / nCtl;
-
-    const safeTx = t.eventsTx === 0 ? 0.5 : t.eventsTx;
-    const safeCtl = t.eventsCtl === 0 ? 0.5 : t.eventsCtl;
-
-    const rr = (safeTx/nTx) / (safeCtl/nCtl);
-    const logHR = Math.log(rr);
-
-    const v = (1/safeTx) - (1/nTx) + (1/safeCtl) - (1/nCtl);
-
-    return { ...t, logHR, varLogHR: v };
+'use strict';
+// Shared browser / Node core. No simulated clinical results.
+function validateCounts(t) {
+  for (const key of ['n_tx', 'n_control', 'events_tx', 'events_control'])
+    if (!Number.isInteger(t[key]) || t[key] < 0) throw new Error('Invalid integer: ' + key);
+  if (t.n_tx < 1 || t.n_control < 1 || t.events_tx > t.n_tx || t.events_control > t.n_control)
+    throw new Error('Events must be within explicit arm denominators');
 }
-
-// Abramowitz & Stegun 7.1.26 rational approximation of the error function.
-// Max absolute error ~1.5e-7. Used to evaluate the normal CDF Phi(z) = 0.5*(1+erf(z/sqrt(2))).
+function riskRatio(t) {
+  validateCounts(t);
+  if (!t.events_tx && !t.events_control) throw new Error('Double-zero trial: no relative-risk information');
+  let a=t.events_tx, c=t.events_control, n1=t.n_tx, n0=t.n_control;
+  // If either events cell is zero, add 0.5 to all FOUR 2x2 cells.
+  if (!a || !c) { a+=.5; c+=.5; n1+=1; n0+=1; }
+  const v=1/a-1/n1+1/c-1/n0;
+  if (!(v>0)) throw new Error('Degenerate sampling variance');
+  return {trial:t.trial, measure:'RR', y:Math.log((a/n1)/(c/n0)), v};
+}
+function reportedHR(t) {
+  const {hr,ci_low:low,ci_high:high}=t;
+  if (![hr,low,high].every(x=>Number.isFinite(x)&&x>0) || !(low<hr&&hr<high)) throw new Error('Invalid HR or CI');
+  return {trial:t.trial,measure:'HR',y:Math.log(hr),v:((Math.log(high)-Math.log(low))/(2*1.959963984540054))**2};
+}
+function poolConditional(rows,tau=0) {
+  if (!rows.length || !Number.isFinite(tau) || tau<0) throw new Error('Need data and nonnegative tau');
+  if (new Set(rows.map(t=>t.measure)).size!==1) throw new Error('Cannot mix HR and RR');
+  if (rows.some(t=>!Number.isFinite(t.y)||!Number.isFinite(t.v)||t.v<=0)) throw new Error('Invalid effect or variance');
+  const w=rows.map(t=>1/(t.v+tau*tau)), sumW=w.reduce((a,b)=>a+b,0);
+  const mu=rows.reduce((s,t,i)=>s+w[i]*t.y,0)/sumW, se=Math.sqrt(1/sumW), z=1.959963984540054;
+  return {measure:rows[0].measure,mu,se,estimate:Math.exp(mu),low:Math.exp(mu-z*se),high:Math.exp(mu+z*se),tau};
+}
 function erf(x) {
-    var sign = (x >= 0) ? 1 : -1;
-    x = Math.abs(x);
-    var a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
-    var t = 1.0 / (1.0 + p*x);
-    var y = 1.0 - (((((a5*t + a4)*t) + a3)*t + a2)*t + a1)*t * Math.exp(-x*x);
-    return sign * y;
+  const sign=x<0?-1:1; x=Math.abs(x); const t=1/(1+.3275911*x);
+  return sign*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x));
 }
-
-// Reverse-fragility simulation: walks the number of ADDED adverse events in the
-// TREATMENT ARM ONLY (one-arm convention) from 0..60. Each added event nudges the
-// pooled logHR up by a fixed per-event increment (0.0035); a credibility-ceiling
-// `bias` term subtracts a flat amount from the shift. Returns, for each step, the
-// probability that the true effect is harmful (HR > 1):
-//   - Bayesian: posterior P(HR>1) = Phi(z), z = mu/se.
-//   - Frequentist: Phi(z), then snapped to 1.0 once z crosses the one-sided
-//                  alpha=0.05 critical value (z > 1.645).
-function runFragilitySimulation(trials, mode, bias) {
-    const steps = [];
-    const maxEvents = 60;
-
-    for(let i=0; i<=maxEvents; i++) {
-      // Simulate shifting the pooled mean directly for speed
-      // 0.0035 is approx logHR shift per event in a 10k patient meta-analysis
-      const rawShift = i * 0.0035;
-      const effectiveShift = Math.max(0, rawShift - (bias || 0));
-
-      const mu = 0.02 + effectiveShift; // Starting from slight null (1.02)
-      const se = 0.045; // Approx SE of the meta-analysis
-      const z = (mu - 0) / se;
-
-      let prob;
-      if (mode === 'Frequentist') {
-        // One-sided p-value approach
-        prob = (1.0 - (0.5 * (1 + erf(z / Math.sqrt(2)))));
-        prob = 1 - prob;
-        if (z > 1.645) prob = 1.0;
-      } else {
-        // Bayesian Posterior Probability (HR > 1)
-        prob = 0.5 * (1 + erf(z / Math.sqrt(2)));
-      }
-
-      steps.push({ events: i, probHarm: prob });
-    }
-
-    return steps;
+// Normal posterior: flat prior on mean log effect, CONDITIONAL ON fixed tau.
+function conditionalProbabilities(r,lower=.9,upper=1.1) {
+  if (!(lower>0&&lower<1&&upper>1)) throw new Error('Bounds must straddle 1');
+  const cdf=x=>.5*(1+erf((Math.log(x)-r.mu)/(r.se*Math.sqrt(2))));
+  return {benefit:cdf(lower),within:cdf(upper)-cdf(lower),harm:1-cdf(upper)};
 }
-
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calculateStats, erf, runFragilitySimulation };
-}
+if (typeof module!=='undefined') module.exports={validateCounts,riskRatio,reportedHR,poolConditional,conditionalProbabilities,erf};

@@ -1,0 +1,6 @@
+trial,n_tx,events_tx,n_control,events_control,hr,ci_low,ci_high,endpoint,population,source_id,locator
+REBOOT,3692,277,3767,259,1.09,0.92,1.29,death_MI_HF,LVEF_ge_50,BBTC_ACCEPTED_2025,Figure 2 PDF page 30
+REDUCE-AMI,2485,208,2482,215,0.97,0.80,1.17,death_MI_HF,LVEF_ge_50,BBTC_ACCEPTED_2025,Figure 2 PDF page 30
+BETAMI,1207,108,1234,136,0.79,0.62,1.02,death_MI_HF,LVEF_ge_50,BBTC_ACCEPTED_2025,Figure 2 PDF page 30
+DANBLOCK,1126,98,1151,109,0.92,0.70,1.20,death_MI_HF,LVEF_ge_50,BBTC_ACCEPTED_2025,Figure 2 PDF page 30
+CAPITAL-RCT,321,26,336,29,0.92,0.54,1.57,death_MI_HF,LVEF_ge_50,BBTC_ACCEPTED_2025,Figure 2 PDF page 30

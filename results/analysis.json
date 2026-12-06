@@ -344,7 +344,7 @@
       }
     }
   ],
-  "quadrature_max_cdf_difference": 0.0,
+  "quadrature_max_cdf_difference": 1.887379141862766e-15,
   "rounding_1000_seed_20261206": {
     "estimate": [
       0.9526100050772831,

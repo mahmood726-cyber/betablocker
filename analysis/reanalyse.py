@@ -106,14 +106,14 @@ def count_tipping(rows,limit=1000):
 
 def write_csv(path,rows):
     with path.open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n'); w.writeheader(); w.writerows(rows)
 
 def run():
     rows=load_data(); y,v=effects(rows); out=ROOT/'results'; out.mkdir(exist_ok=True)
     models=[frequentist(y,v,m) for m in ['common','REML-z','REML-HKSJ','REML-mKH']]
     yr,vr=effects(rows,'RR'); rr=[frequentist(yr,vr,m) for m in ['common','REML-mKH']]
     bayes=[BayesianMixture(y,v,s).summary() for s in [.1,.2,.5]]
-    b=BayesianMixture(y,v,.2); dense=BayesianMixture(y,v,.2,points=8001,upper=4.)
+    b=BayesianMixture(y,v,.2); dense=BayesianMixture(y,v,.2,points=16001,upper=4.)
     error=max(abs(b.cdf(x,p)-dense.cdf(x,p)) for x in np.linspace(-.5,.5,41) for p in [False,True])
     if error>1e-6: raise RuntimeError('Quadrature failed convergence')
     loo=[dict(excluded=r['trial'],**frequentist(np.delete(y,i),np.delete(v,i))) for i,r in enumerate(rows)]
@@ -144,7 +144,7 @@ def make_figures(rows,models,bayes,out):
     records=[(r['trial'],r['hr'],r['ci_low'],r['ci_high']) for r in rows]+[(r['model'],r['estimate'],r['low'],r['high']) for r in models]
     for i,(name,e,l,h) in enumerate(records): ax.errorbar(e,len(records)-i,xerr=[[e-l],[h-e]],fmt='o',color='#194c65' if i<5 else '#b85a24',capsize=3)
     ax.set_yticks(range(1,len(records)+1),[r[0] for r in records][::-1]);ax.axvline(1,color='gray',lw=1)
-    ax.set_xscale('log');ax.set_xlim(.5,1.7);ax.set_xlabel('Hazard ratio (95% confidence interval)')
+    ax.set_xscale('log');ax.set_xlim(.5,1.7);ax.set_xticks([.5,.75,1.,1.25,1.5],['0.50','0.75','1.00','1.25','1.50']);ax.set_xlabel('Hazard ratio (95% confidence interval)')
     ax.set_title('Five harmonised trials: published HRs and aggregate reanalysis')
     fig.tight_layout();fig.savefig(out/'forest.png',dpi=220);fig.savefig(out/'forest.pdf');plt.close(fig)
     fig,axes=plt.subplots(1,3,figsize=(11,4),sharey=True)

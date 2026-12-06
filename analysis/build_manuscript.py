@@ -1,6 +1,7 @@
 """Build a results-linked research draft; no inference numbers typed by hand."""
 from pathlib import Path
 import json
+import re
 ROOT=Path(__file__).resolve().parents[1]
 r=json.loads((ROOT/'results/analysis.json').read_text())
 models=r['HR_models']; b=r['Bayesian_HR'][1]
@@ -44,7 +45,7 @@ We checked all five rows against two separately downloaded institutional manuscr
 
 ### Frequentist models
 
-For each printed HR, we used y=log(HR) and reconstructed its standard error as the log confidence-interval width divided by 2×1.959963984540054. This assumes approximate normal sampling on the log scale. The original unrounded Cox coefficients and variances were unavailable.
+For each printed HR, we used y=log(HR) and reconstructed its standard error as the log confidence-interval width divided by 2×1.96. This assumes approximate normal sampling on the log scale. The original unrounded Cox coefficients and variances were unavailable.
 
 We first fitted inverse-variance common-effect pooling. We then estimated between-trial variance by REML, with a zero boundary. For the resulting random-effects mean, we calculated normal intervals, ordinary HKSJ intervals and mKH intervals.[6] With weights w=1/(v+tau²), the HKSJ variance multiplier was q=Σw(y−mu)²/(k−1). The mKH version used max(1,q). Both t-based procedures used k−1 degrees of freedom. The conservative mKH analysis was selected after inspecting these data and is presented as sensitivity analysis, not as a uniquely correct model.
 
@@ -74,6 +75,8 @@ Let v_min,i be the smallest CI-derived sampling variance permitted by rounding e
 
 All five trial rows summed to the published pooled denominators and composite counts. The common-effect reconstruction closely approximated the reported one-stage result. The estimated REML between-trial variance was {models[1]['tau2']:.5f}, and the ordinary HKSJ variance multiplier was {models[2]['q']:.3f}. Because that multiplier was below 1, the modification prevented it from reducing the conventional random-effects standard error.
 
+**Table 1.** Frequentist aggregate models for the harmonised composite endpoint.
+
 | Aggregate HR model | HR (95% CI) | Two-sided p | tau² |
 | --- | --- | --- | --- |
 {model_table}
@@ -84,6 +87,8 @@ No model's 90% interval lay inside 0.95–1.05 or 0.90–1.10. All lay inside 0.
 
 The smallest symmetric margins supported by the 90% intervals varied by method:
 
+**Table 2.** Minimum symmetric HR margins for exploratory TOST checks.
+
 | Model | Minimum symmetric margin (strictly exceeded for TOST) |
 | --- | --- |
 {margin_table}
@@ -93,6 +98,8 @@ The primary clinical point is not that one of these margins is acceptable. It is
 ### Posterior thresholds and prediction
 
 The Bayesian results depended on heterogeneity assumptions even though median HRs were similar.
+
+**Table 3.** Posterior probabilities for the mean effect across heterogeneity priors.
 
 | Half-normal tau scale | Median HR (95% CrI) | P(HR<0.90) | P(0.90≤HR≤1.10) | P(HR>1.10) |
 | --- | --- | --- | --- | --- |
@@ -106,13 +113,15 @@ The reference posterior predictive 95% interval for a new exchangeable trial's t
 
 ### Leave-one-out and count analyses
 
+**Table 4.** Leave-one-out mKH sensitivity analyses.
+
 | Trial excluded | mKH HR (95% CI) | Exploratory 0.80–1.20 equivalence |
 | --- | --- | --- |
 {loo_table}
 
 No leave-one-out mKH interval excluded HR 1. The wide-margin equivalence result was not maintained after every omission. Removing REDUCE-AMI was also an exploratory check relevant to differences in endpoint adjudication noted in the source report; it was not an independent risk-of-bias assessment.[1]
 
-The crude RR was {ci(r['RR_sensitivity'][0])} under common-effect pooling and {ci(r['RR_sensitivity'][1])} under mKH. Single-trial count perturbations crossed into nominal benefit after 53–67 additional control-arm composite events and into nominal harm after 91–131 additional treatment-arm composite events. The thresholds varied with allocation and were not evidence that such misclassification occurred. The original fixed-input curve's event thresholds have no role in these results.
+The crude RR was {ci(r['RR_sensitivity'][0])} under common-effect pooling and {ci(r['RR_sensitivity'][1])} under mKH. Single-trial count perturbations crossed into nominal benefit after 53–67 additional control-arm composite events and into nominal harm after 91–131 additional treatment-arm composite events. The thresholds varied with allocation and were not evidence that such misclassification occurred.
 
 ### Rounding-aware reproduction assessment
 
@@ -142,7 +151,7 @@ In this exploratory five-trial aggregate reanalysis, no tested model showed a st
 
 ## Data, code and declarations
 
-The numerical extraction, source fingerprint, analysis plan, Python and JavaScript code, R validation script, machine-readable results and figures accompany the repository. No participant-level data were obtained. Code is provided under the repository's MIT licence; source-publication material retains its own terms.
+The numerical extraction, source fingerprint, analysis plan, Python and JavaScript code, R validation scripts, machine-readable results and figures accompany the [review repository](https://github.com/mahmood726-cyber/betablocker/tree/analysis/flagship-rebuild-2026-12-06). No participant-level data were obtained. Code is provided under the repository's MIT licence; source-publication material retains its own terms.
 
 AI assistance was used for source retrieval, extraction, code, analysis and drafting. Independent human validation and author approval remain required. AI is not an author. Funding, competing interests, contributions, ethics requirements and author details must be confirmed by the authors; no declaration of their absence has been inferred. This work is independent of NHS employment. If an author has an editorial role in the receiving journal, an independent editor and peer reviewers must handle the submission under the journal's published policy.
 
@@ -163,5 +172,6 @@ AI assistance was used for source retrieval, extraction, code, analysis and draf
 7. Röver C. Bayesian Random-Effects Meta-Analysis Using the bayesmeta R Package. J Stat Softw. 2020;93(6):1–51. [doi:10.18637/jss.v093.i06](https://doi.org/10.18637/jss.v093.i06).
 8. Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. J Pharmacokinet Biopharm. 1987;15:657–680. [doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419).
 '''
+text=re.sub(r'(?<=[.!?])(?=\[\d)', ' ', text)
 (ROOT/'manuscript/DRAFT.md').write_text(text)
 print(f'Built manuscript: {len(text.split())} words')

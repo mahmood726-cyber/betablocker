@@ -1,20 +1,22 @@
-# Beta-blocker post-MI reanalysis
+# Beta-blocker evidence: reproducibility and equivalence thresholds
 
-**Publication status: exploratory research draft; HOLD for submission.**
+**Status: author-review research draft, revised 6 December 2026.**
 
-This project now uses five harmonised trial rows for beta-blocker initiation after MI in patients with LVEF ≥50%. The input is Figure 2 of the BBTC accepted manuscript, DOI [10.1056/NEJMoa2512686](https://doi.org/10.1056/NEJMoa2512686). It is an aggregate reanalysis of that published dataset, not a new IPD analysis or an updated systematic review.
+This reproducibility case study audits a closed, harmonised five-trial display for beta-blocker initiation after MI with LVEF ≥50%. It uses Figure 2 of the BBTC manuscript, DOI [10.1056/NEJMoa2512686](https://doi.org/10.1056/NEJMoa2512686). It does not claim a new systematic search, original IPD access or exact replication of the original participant-level fit.
 
-The original placeholder defaults, trial-independent fragility curve, HR/RR mislabelling and hard-coded probability snapping are retired. The former tests passed while those scientific problems remained. Passing tests is not source verification or clinical validation.
+The contribution combines a conditional analytic bound on rounded reported uncertainty with explicit precision/margin diagnostics. The full validation receipt distinguishes implementation checks, source checks and human scientific review.
 
-## Read first
+## Paper and review records
 
-- [Research manuscript draft](manuscript/DRAFT.md)
-- [Ranked submission blockers and novelty appraisal](manuscript/READINESS.md)
-- [Source provenance, endpoint definitions and unresolved reproduction difference](data/PROVENANCE.md)
-- [Retrospective analysis plan](manuscript/ANALYSIS_PLAN.md)
-- [Machine-readable results](results/analysis.json)
+- [Main manuscript](manuscript/DRAFT.md) and [supplement](manuscript/SUPPLEMENT.md)
+- [Word manuscript](artifacts/Beta_Blocker_Manuscript_2026-12-06.docx) and [PDF manuscript](artifacts/Beta_Blocker_Manuscript_2026-12-06.pdf)
+- [Word supplement](artifacts/Beta_Blocker_Supplement_2026-12-06.docx) and [PDF supplement](artifacts/Beta_Blocker_Supplement_2026-12-06.pdf)
+- [Source provenance](data/PROVENANCE.md) and [35-field extraction receipt](results/source_verification.json)
+- [Original retrospective plan](manuscript/ANALYSIS_PLAN.md) and [retrospective amendment 2](manuscript/ANALYSIS_PLAN_AMENDMENT_2.md)
+- [Closest-comparator appraisal](manuscript/NOVELTY.md), [readiness assessment](manuscript/READINESS.md) and [author-review record](manuscript/AUTHOR_REVIEW.md)
+- [Validation receipt](results/VALIDATION.md) and [machine-readable results](results/analysis.json)
 
-## Reproduce
+## Reproduce the analysis
 
 Python 3.12 and Node 22+:
 
@@ -22,36 +24,54 @@ Python 3.12 and Node 22+:
 python -m pip install -r requirements.txt
 python analysis/reanalyse.py
 python analysis/build_manuscript.py
+python analysis/build_supplement.py
 python -m unittest discover -s tests -v
 node tests.js
 ```
 
-Independent frequentist package comparison, when R and metafor are installed:
+The canonical extraction is `data/trials.csv`. The analysis generates `data.js`, all result tables and both figures. No inferred 1:1 arm split is used. Changes to PDF creation-date metadata may occur between otherwise identical figure builds.
+
+Independent package comparisons require R, metafor and bayesmeta:
 
 ```sh
 Rscript analysis/validate_metafor.R
+Rscript analysis/validate_bayesmeta.R
 ```
 
-CI reproduces the analysis and executes Python, Node and R/metafor checks. Check the actual workflow conclusion before claiming validation passed. Fixed model outputs should agree within numerical tolerances; the receipt records software versions and the input SHA256. Figure PDF metadata can differ between builds even when plotted values agree.
+The GitHub Actions workflow installs those packages, reproduces the calculations and executes the Python, JavaScript, R and browser checks. The validation receipt links actual successful runs; script presence alone is not evidence of execution. The R checks compare frequentist estimates/intervals/heterogeneity and Bayesian quantiles, probabilities, mean-effect minimum margins and prediction across the reported prior combinations.
 
-## Analysis
+Optional source verification requires PyMuPDF 1.26.6 and a separately downloaded source PDF matching the pinned SHA256:
 
-Time-to-event HRs are the primary effect measure. The pipeline estimates common-effect and REML models, ordinary HKSJ and modified Knapp–Hartung intervals, and Bayesian normal-normal models integrating uncertainty in heterogeneity. It reports exploratory threshold probabilities, equivalence checks, predictive uncertainty, leave-one-out results, crude-RR sensitivity, bounded printed-value perturbations and one-trial count reclassification thresholds.
+```sh
+python analysis/verify_source.py --pdf /path/to/NEJMoa2512686_accepted.pdf
+```
 
-The latter are descriptive RR perturbations, not a survival fragility index. They cannot turn bradycardia or fatigue into death/MI/HF events. No clinical equivalence margin has been validated and no confirmatory claim is made.
+Optional document export requires python-docx 1.2.0:
+
+```sh
+python analysis/export_documents.py
+```
+
+The Word files use editable text/tables, native sub/superscripts and external hyperlinks. PDFs can be exported from Word or LibreOffice. Rendered pages were inspected before inclusion in this review package.
+
+## Models and interpretation
+
+Primary effects are reported time-to-event HRs. The pipeline fits common-effect and REML models, ordinary HKSJ and modified Knapp–Hartung intervals, and Bayesian normal-normal models integrating uncertainty in heterogeneity. It reports leave-one-out results, threshold probabilities, predictive uncertainty, prior sensitivity and minimum symmetric margins supported by each fitted distribution.
+
+The 5%, 10% and 20% HR thresholds are illustrative, retrospective and not validated clinical-equivalence margins. The minimum supported margins measure precision; they do not determine what clinicians should accept. Prediction concerns a new exchangeable trial's true effect, not an individual patient's outcome.
+
+Crude count RRs and one-trial count reclassification thresholds are secondary descriptive calculations. They ignore censoring and are not survival fragility indices. They do not estimate symptoms or adverse events outside the harmonised composite.
+
+The analytic rounding bound is conditional on a conventional inverse-variance normal model and the reported heterogeneity applying to the same five effects. It identifies an incompatibility under those assumptions. Exact source estimator/inputs/SAP are needed to establish the cause; no coding error in the original IPD analysis is asserted.
 
 ## Browser explorer
 
-Open `index.html` locally with `engine.js`, `data.js` and `results/` alongside it. No install or network is required for calculation. Links to publications require network access. The explorer pools the selected published HRs or crude RRs conditional on a user-selected fixed tau. It explicitly excludes heterogeneity uncertainty; use the Python pipeline for manuscript models. The browser and Node tests use the same engine functions; there is no separate worker implementation.
+Open `index.html` with `engine.js`, `data.js` and `results/` alongside it. Calculation is local and needs no network. Publication links require network access. The explorer pools selected published HRs or crude RRs conditional on user-selected fixed tau; it does not integrate heterogeneity uncertainty. Use the Python pipeline for manuscript models.
 
-`data/trials.csv` is the canonical extraction. `data.js` is generated from it by the Python script and is not edited by hand. Exact arm denominators are required; no 1:1 split is inferred.
+The former placeholder data, trial-independent fragility curve, HR/RR mislabelling, arbitrary fixed-tau MCMC and probability snapping were removed. The browser and Node tests share one calculation engine. Headless CI smoke checks exercise HR/RR selection, tau changes, empty selection/restoration, mobile overflow, image loading and JavaScript errors.
 
-## What still prevents submission
+## Author review and rights
 
-The accepted-manuscript wrapper and the labelled two-stage REML output require reconciliation against the final source and exact inputs. Independent human extraction, clinical interpretation of thresholds, full novelty review and external statistical review remain open. See the ranked readiness record. This project should not be described as a completed flagship paper or as guaranteeing PMC journal selection.
+Independent human extraction sign-off, statistical/clinical review, author details/declarations and independent editorial handling remain necessary. Two comparator reports were accessible only through primary abstracts, so no universal novelty claim is made. This review draft does not certify a flagship article or guarantee PMC journal selection.
 
-MIT applies to this repository's code. Source articles retain their own terms; no third-party full-text PDFs or figure screenshots are redistributed here.
-
-## December follow-up
-
-The paper is now a reproducibility case study, with an analytic rounding certificate and minimum-margin diagnostics. See the retrospective amendment, closest-comparator appraisal and author-review record in `manuscript/`. `analysis/verify_source.py --pdf /path/to/source.pdf` (PyMuPDF required) checks all 35 numerical fields directly against the pinned source. Bayesian cross-package validation is available through `Rscript analysis/validate_bayesmeta.R`; CI installs bayesmeta in a writable user library. The browser smoke script runs in CI against a local file and does not use a personal browser session.
+MIT applies to this repository's code. Source publications retain their own terms; third-party full-text PDFs and figure screenshots are not redistributed.

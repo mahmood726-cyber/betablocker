@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-06",
+  "status": "AUTHOR_AND_INDEPENDENT_REVIEW_REQUIRED",
+  "manuscript_words": 3345,
+  "supplement_words": 1109,
+  "rendered_pages": {
+    "manuscript": 11,
+    "supplement": 3
+  },
+  "all_pages_visually_inspected_by_ai": true,
+  "external_human_review": false,
+  "files": [
+    {
+      "path": "artifacts/Beta_Blocker_Manuscript_2026-12-06.docx",
+      "bytes": 184466,
+      "sha256": "028834c9bf4536aa4b22a6ef5bd67c6364ed252426075f6284198850613cef5b"
+    },
+    {
+      "path": "artifacts/Beta_Blocker_Manuscript_2026-12-06.pdf",
+      "bytes": 359485,
+      "sha256": "ffd75fd6368352b850f35956f47a60111faac7616db3d412a67006814e4a6cae"
+    },
+    {
+      "path": "artifacts/Beta_Blocker_Supplement_2026-12-06.docx",
+      "bytes": 42281,
+      "sha256": "a8ab03633518de6d00416d8d86f8dc53758589e97d27265565d2ffe97b60a4ef"
+    },
+    {
+      "path": "artifacts/Beta_Blocker_Supplement_2026-12-06.pdf",
+      "bytes": 117433,
+      "sha256": "1af8151d105d420ba9e0e807a5efe43cad5562314f5ab46d049292b61695e433"
+    }
+  ]
+}

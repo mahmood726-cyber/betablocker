@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-06",
+  "validated_commit": "9187024278cdb396bc6ad0a65a66b0012d1afa91",
+  "workflow_run": 47625906310,
+  "job": 146007172197,
+  "conclusion": "success",
+  "python_tests": 15,
+  "javascript_tests": 17,
+  "metafor": {
+    "version": "4.8.0",
+    "model_comparisons": 4,
+    "conclusion": "pass",
+    "log_scale_tolerance": 1e-05
+  },
+  "bayesmeta": {
+    "version": "3.5",
+    "unique_prior_combinations": 6,
+    "conclusion": "pass",
+    "log_quantile_or_probability_margin_tolerance": 0.0001
+  },
+  "browser_smoke": {
+    "playwright": "1.62.0",
+    "conclusion": "pass",
+    "environment": "GitHub Actions headless Chromium, local file"
+  },
+  "source_verification": {
+    "fields": 35,
+    "all_agree": true,
+    "canonical_sha256": "64aaefd63b81fb903613ac0578a39f83fac50536fe620f6bf943718eb5f1f99b"
+  },
+  "independent_human_verification": false,
+  "external_scientific_review": false,
+  "later_changes": "Document editing and packaging; inferential models unchanged"
+}

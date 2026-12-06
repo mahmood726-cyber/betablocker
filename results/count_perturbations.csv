@@ -1,0 +1,11 @@
+trial,arm,direction,events_to_cross,search_limit
+REBOOT,events_tx,harm,96,1000
+REBOOT,events_control,benefit,54,1000
+REDUCE-AMI,events_tx,harm,95,1000
+REDUCE-AMI,events_control,benefit,53,1000
+BETAMI,events_tx,harm,91,1000
+BETAMI,events_control,benefit,55,1000
+DANBLOCK,events_tx,harm,94,1000
+DANBLOCK,events_control,benefit,55,1000
+CAPITAL-RCT,events_tx,harm,131,295
+CAPITAL-RCT,events_control,benefit,67,307

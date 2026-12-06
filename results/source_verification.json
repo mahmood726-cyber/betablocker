@@ -1,0 +1,77 @@
+{
+  "source_url": "https://repisalud.isciii.es/rest/api/core/bitstreams/1af7641c-7ead-4015-8fb5-524b253065b8/content",
+  "source_sha256": "74c2f9403c61d35a58b09f2dae83668b6e2df8f0aa72de6d7482363ac27d2fb2",
+  "pdf_page": 30,
+  "canonical_sha256": "64aaefd63b81fb903613ac0578a39f83fac50536fe620f6bf943718eb5f1f99b",
+  "numerical_fields_checked": 35,
+  "all_agree": true,
+  "independent_human_verified": false,
+  "method": "PDF word coordinates, row alignment, numeric token parsing; no inferential model functions used",
+  "rows": [
+    {
+      "trial": "REBOOT",
+      "source_values": {
+        "events_tx": 277.0,
+        "n_tx": 3692.0,
+        "events_control": 259.0,
+        "n_control": 3767.0,
+        "hr": 1.09,
+        "ci_low": 0.92,
+        "ci_high": 1.29
+      },
+      "all_7_fields_agree": true
+    },
+    {
+      "trial": "REDUCE-AMI",
+      "source_values": {
+        "events_tx": 208.0,
+        "n_tx": 2485.0,
+        "events_control": 215.0,
+        "n_control": 2482.0,
+        "hr": 0.97,
+        "ci_low": 0.8,
+        "ci_high": 1.17
+      },
+      "all_7_fields_agree": true
+    },
+    {
+      "trial": "BETAMI",
+      "source_values": {
+        "events_tx": 108.0,
+        "n_tx": 1207.0,
+        "events_control": 136.0,
+        "n_control": 1234.0,
+        "hr": 0.79,
+        "ci_low": 0.62,
+        "ci_high": 1.02
+      },
+      "all_7_fields_agree": true
+    },
+    {
+      "trial": "DANBLOCK",
+      "source_values": {
+        "events_tx": 98.0,
+        "n_tx": 1126.0,
+        "events_control": 109.0,
+        "n_control": 1151.0,
+        "hr": 0.92,
+        "ci_low": 0.7,
+        "ci_high": 1.2
+      },
+      "all_7_fields_agree": true
+    },
+    {
+      "trial": "CAPITAL-RCT",
+      "source_values": {
+        "events_tx": 26.0,
+        "n_tx": 321.0,
+        "events_control": 29.0,
+        "n_control": 336.0,
+        "hr": 0.92,
+        "ci_low": 0.54,
+        "ci_high": 1.57
+      },
+      "all_7_fields_agree": true
+    }
+  ]
+}
